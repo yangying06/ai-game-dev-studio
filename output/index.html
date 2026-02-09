@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Farm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a2a1d 0%, #1a472a 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 1920px;
+            max-height: 1080px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        /* Background Layer */
+        .main-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('farm_background.png') center/cover no-repeat;
+            z-index: 1;
+        }
+
+        /* Character Layer */
+        .player-avatar {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            background: url('player_sprite.png') center/contain no-repeat;
+            z-index: 2;
+        }
+
+        /* UI Layer */
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: url('panel_light.png') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .ui-text {
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            margin-right: 40px;
+        }
+
+        .time-display { color: #FFFFFF; }
+        .gold-display { color: #FFD700; }
+        .energy-display { color: #00FF00; }
+
+        .bottom-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: url('panel_dark.png') center/cover no-repeat;
+            z-index: 10;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .toolbar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 60px;
+            background: url('toolbar_bg.png') center/cover no-repeat;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+            z-index: 11;
+        }
+
+        .tool-slot {
+            width: 50px;
+            height: 50px;
+            background: rgba(30, 30, 40, 0.8);
+            border: 2px solid #555;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-size: 70%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .tool-slot:hover {
+            border-color: #aaa;
+            transform: scale(1.05);
+        }
+
+        .tool-slot.selected {
+            border-color: #00FF00;
+            box-shadow: 0 0 10px #00FF00;
+        }
+
+        .tool-slot-1 { background-image: url('hoe_icon.png'); }
+        .tool-slot-2 { background-image: url('watering_can_icon.png'); }
+        .tool-slot-3 { background-image: url('axe_icon.png'); }
+        .tool-slot-4 { background-image: url('fishing_rod_icon.png'); }
+        .tool-slot-5 { background-image: url('pickaxe_icon.png'); }
+
+        .side-button {
+            position: absolute;
+            bottom: 10px;
+            width: 60px;
+            height: 60px;
+            background: rgba(40, 40, 60, 0.9);
+            border: 2px solid #666;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-size: 60%;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 11;
+        }
+
+        .side-button:hover {
+            border-color: #aaa;
+            transform: scale(1.05);
+        }
+
+        .inventory-button {
+            right: 80px;
+            background-image: url('backpack_icon.png');
+        }
+
+        .menu-button {
+            right: 10px;
+            background-image: url('menu_icon.png');
+        }
+
+        /* Quick Actions Panel */
+        .quick-action-panel {
+            position: absolute;
+            top: 100px;
+            left: 20px;
+            width: 200px;
+            height: 300px;
+            background: url('panel_transparent.png') center/cover no-repeat;
+            z-index: 9;
+            display: none;
+        }
+
+        .quick-action-button {
+            position: absolute;
+            width: 180px;
+            height: 40px;
+            background: rgba(50, 70, 90, 0.85);
+            border: 1px solid #3a5a7a;
+            border-radius: 6px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding-left: 40px;
+            transition: all 0.2s;
+        }
+
+        .quick-action-button:hover {
+            background: rgba(70, 100, 130, 0.9);
+            border-color: #5a8aba;
+        }
+
+        .quick-action-1 { top: 10px; }
+        .quick-action-2 { top: 60px; }
+        .quick-action-3 { top: 110px; }
+        .quick-action-4 { top: 160px; }
+
+        /* Notification Area */
+        .notification-area {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            width: 400px;
+            height: 200px;
+            background: url('panel_notification.png') center/cover no-repeat;
+            z-index: 9;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .notification-text {
+            font-size: 20px;
+            color: #FFFFFF;
+            line-height: 1.4;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Interaction Prompt */
+        .interaction-prompt {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 40px;
+            color: #FFFF00;
+            font-size: 22px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 5;
+            display: none;
+        }
+
+        /* Overlay */
+        .crop-status-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            display: none;
+        }
+
+        /* Modal Container */
+        .modal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #2a3a2a, #1a2a1a);
+            border: 3px solid #4a6a4a;
+            border-radius: 12px;
+            padding: 30px;
+            min-width: 300px;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .ui-text { font-size: 20px; }
+            .toolbar { width: 350px; }
+            .notification-area { width: 300px; }
+        }
+
+        @media (max-width: 768px) {
+            .ui-text { font-size: 16px; margin-right: 20px; }
+            .toolbar { width: 300px; }
+            .notification-area { width: 250px; height: 150px; }
+            .quick-action-panel { width: 180px; }
+            .quick-action-button { width: 160px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Background Layer -->
+        <div class="main-background"></div>
+
+        <!-- Character Layer -->
+        <div class="player-avatar"></div>
+
+        <!-- UI Layer -->
+        <div class="top-bar">
+            <div class="ui-text time-display">Spring Day 1 08:00</div>
+            <div class="ui-text gold-display">Gold: 1000</div>
+            <div class="ui-text energy-display">Energy: 100/100</div>
+        </div>
+
+        <div class="bottom-bar">
+            <div class="toolbar">
+                <div class="tool-slot tool-slot-1 selected" title="Hoe"></div>
+                <div class="tool-slot tool-slot-2" title="Watering Can"></div>
+                <div class="tool-slot tool-slot-3" title="Axe"></div>
+                <div class="tool-slot tool-slot-4" title="Fishing Rod"></div>
+                <div class="tool-slot tool-slot-5" title="Pickaxe"></div>
+            </div>
+            <div class="side-button inventory-button" title="Inventory (I)"></div>
+            <div class="side-button menu-button" title="Menu (ESC)"></div>
+        </div>
+
+        <!-- Quick Actions Panel -->
+        <div class="quick-action-panel">
+            <button class="quick-action-button quick-action-1">Open Orders</button>
+            <button class="quick-action-button quick-action-2">Go to Town</button>
+            <button class="quick-action-button quick-action-3">Check Collection</button>
+            <button class="quick-action-button quick-action-4">Save Game</button>
+        </div>
+
+        <!-- Notification Area -->
+        <div class="notification-area">
+            <div class="notification-text">Welcome to Pixel Farm!</div>
+        </div>
+
+        <!-- Interaction Prompt -->
+        <div class="interaction-prompt">Press [E] to interact</div>
+
+        <!-- Overlay -->
+        <div class="crop-status-overlay"></div>
+    </div>
+
+    <!-- Modal Container -->
+    <div class="modal-container">
+        <div class="modal-content">
+            <!-- Modal content will be injected by game.js -->
+        </div>
+    </div>
+
+    <script src='game.js'></script>
+</body>
+</html>

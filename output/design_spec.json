@@ -1,0 +1,434 @@
+{
+  "components": [
+    {
+      "name": "main_background",
+      "type": "Image",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 1920,
+        "height": 1080
+      },
+      "properties": {
+        "image": "farm_background.png",
+        "layer": "background"
+      }
+    },
+    {
+      "name": "player_avatar",
+      "type": "Image",
+      "position": {
+        "x": 960,
+        "y": 540
+      },
+      "size": {
+        "width": 64,
+        "height": 64
+      },
+      "properties": {
+        "image": "player_sprite.png",
+        "layer": "character"
+      }
+    },
+    {
+      "name": "top_bar",
+      "type": "Panel",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 1920,
+        "height": 80
+      },
+      "properties": {
+        "background": "panel_light.png",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "time_display",
+      "type": "Text",
+      "position": {
+        "x": 50,
+        "y": 20
+      },
+      "size": {
+        "width": 200,
+        "height": 40
+      },
+      "properties": {
+        "text": "Spring Day 1 08:00",
+        "font": "pixel_font",
+        "font_size": 24,
+        "color": "#FFFFFF",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "gold_display",
+      "type": "Text",
+      "position": {
+        "x": 300,
+        "y": 20
+      },
+      "size": {
+        "width": 200,
+        "height": 40
+      },
+      "properties": {
+        "text": "Gold: 1000",
+        "font": "pixel_font",
+        "font_size": 24,
+        "color": "#FFD700",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "energy_display",
+      "type": "Text",
+      "position": {
+        "x": 550,
+        "y": 20
+      },
+      "size": {
+        "width": 200,
+        "height": 40
+      },
+      "properties": {
+        "text": "Energy: 100/100",
+        "font": "pixel_font",
+        "font_size": 24,
+        "color": "#00FF00",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "bottom_bar",
+      "type": "Panel",
+      "position": {
+        "x": 0,
+        "y": 1000
+      },
+      "size": {
+        "width": 1920,
+        "height": 80
+      },
+      "properties": {
+        "background": "panel_dark.png",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "toolbar",
+      "type": "Panel",
+      "position": {
+        "x": 760,
+        "y": 1010
+      },
+      "size": {
+        "width": 400,
+        "height": 60
+      },
+      "properties": {
+        "background": "toolbar_bg.png",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "tool_slot_1",
+      "type": "Button",
+      "position": {
+        "x": 770,
+        "y": 1015
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "properties": {
+        "icon": "hoe_icon.png",
+        "tooltip": "Hoe",
+        "selected": true,
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "tool_slot_2",
+      "type": "Button",
+      "position": {
+        "x": 830,
+        "y": 1015
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "properties": {
+        "icon": "watering_can_icon.png",
+        "tooltip": "Watering Can",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "tool_slot_3",
+      "type": "Button",
+      "position": {
+        "x": 890,
+        "y": 1015
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "properties": {
+        "icon": "axe_icon.png",
+        "tooltip": "Axe",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "tool_slot_4",
+      "type": "Button",
+      "position": {
+        "x": 950,
+        "y": 1015
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "properties": {
+        "icon": "fishing_rod_icon.png",
+        "tooltip": "Fishing Rod",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "tool_slot_5",
+      "type": "Button",
+      "position": {
+        "x": 1010,
+        "y": 1015
+      },
+      "size": {
+        "width": 50,
+        "height": 50
+      },
+      "properties": {
+        "icon": "pickaxe_icon.png",
+        "tooltip": "Pickaxe",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "inventory_button",
+      "type": "Button",
+      "position": {
+        "x": 1750,
+        "y": 1010
+      },
+      "size": {
+        "width": 60,
+        "height": 60
+      },
+      "properties": {
+        "icon": "backpack_icon.png",
+        "tooltip": "Inventory (I)",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "menu_button",
+      "type": "Button",
+      "position": {
+        "x": 1820,
+        "y": 1010
+      },
+      "size": {
+        "width": 60,
+        "height": 60
+      },
+      "properties": {
+        "icon": "menu_icon.png",
+        "tooltip": "Menu (ESC)",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "quick_action_panel",
+      "type": "Panel",
+      "position": {
+        "x": 20,
+        "y": 100
+      },
+      "size": {
+        "width": 200,
+        "height": 300
+      },
+      "properties": {
+        "background": "panel_transparent.png",
+        "visible": false,
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "quick_action_1",
+      "type": "Button",
+      "position": {
+        "x": 30,
+        "y": 110
+      },
+      "size": {
+        "width": 180,
+        "height": 40
+      },
+      "properties": {
+        "text": "Open Orders",
+        "icon": "order_board_icon.png",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "quick_action_2",
+      "type": "Button",
+      "position": {
+        "x": 30,
+        "y": 160
+      },
+      "size": {
+        "width": 180,
+        "height": 40
+      },
+      "properties": {
+        "text": "Go to Town",
+        "icon": "town_icon.png",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "quick_action_3",
+      "type": "Button",
+      "position": {
+        "x": 30,
+        "y": 210
+      },
+      "size": {
+        "width": 180,
+        "height": 40
+      },
+      "properties": {
+        "text": "Check Collection",
+        "icon": "collection_icon.png",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "quick_action_4",
+      "type": "Button",
+      "position": {
+        "x": 30,
+        "y": 260
+      },
+      "size": {
+        "width": 180,
+        "height": 40
+      },
+      "properties": {
+        "text": "Save Game",
+        "icon": "save_icon.png",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "notification_area",
+      "type": "Panel",
+      "position": {
+        "x": 1500,
+        "y": 100
+      },
+      "size": {
+        "width": 400,
+        "height": 200
+      },
+      "properties": {
+        "background": "panel_notification.png",
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "notification_text",
+      "type": "Text",
+      "position": {
+        "x": 1510,
+        "y": 110
+      },
+      "size": {
+        "width": 380,
+        "height": 180
+      },
+      "properties": {
+        "text": "Welcome to Pixel Farm!",
+        "font": "pixel_font",
+        "font_size": 20,
+        "color": "#FFFFFF",
+        "wrap": true,
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "interaction_prompt",
+      "type": "Text",
+      "position": {
+        "x": 960,
+        "y": 400
+      },
+      "size": {
+        "width": 300,
+        "height": 40
+      },
+      "properties": {
+        "text": "Press [E] to interact",
+        "font": "pixel_font",
+        "font_size": 22,
+        "color": "#FFFF00",
+        "visible": false,
+        "layer": "ui"
+      }
+    },
+    {
+      "name": "crop_status_overlay",
+      "type": "Panel",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 1920,
+        "height": 1080
+      },
+      "properties": {
+        "background": "transparent",
+        "visible": false,
+        "layer": "overlay"
+      }
+    }
+  ],
+  "color_scheme": {
+    "primary": "#8BC34A",
+    "secondary": "#FF9800",
+    "accent": "#2196F3",
+    "background_light": "#F5F5DC",
+    "background_dark": "#5D4037",
+    "text_light": "#FFFFFF",
+    "text_dark": "#3E2723",
+    "ui_panel": "#A1887FCC",
+    "notification": "#4CAF50CC",
+    "warning": "#FFC107CC"
+  },
+  "layout": "Responsive layered layout with fixed top/bottom bars, central gameplay area, and contextual side panels. UI elements are anchored to screen edges for consistency across resolutions.",
+  "style_notes": "Pixel art style with a warm, rustic color palette. UI elements have a slightly worn, hand-drawn border to match the farm theme. Icons are clear and symbolic. Text uses a legible pixel font. Interactive elements have subtle hover and click animations for feedback.",
+  "figma_diagrams": []
+}
