@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 AI Game Dev Studio — Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    background: #0a0a1a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* ── Header ────────────────────────────────── */
+  .header {
+    background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 50%, #16213e 100%);
+    padding: 20px 32px;
+    border-bottom: 2px solid #e94560;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .header h1 { font-size: 24px; color: #fff; }
+  .header h1 span { color: #e94560; }
+  .header-stats {
+    display: flex; gap: 24px; align-items: center; font-size: 14px;
+  }
+  .stat-item { display: flex; align-items: center; gap: 6px; }
+  .stat-label { color: #888; }
+  .stat-value { color: #ffd700; font-weight: bold; font-size: 16px; }
+  .status-badge {
+    padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  }
+  .status-idle { background: #333; color: #888; }
+  .status-running { background: #e94560; color: #fff; animation: pulse-bg 2s infinite; }
+  .status-done { background: #064e3b; color: #4ade80; }
+  .status-error { background: #7f1d1d; color: #fca5a5; }
+
+  /* ── Start Panel ───────────────────────────── */
+  .start-panel {
+    max-width: 600px; margin: 60px auto; text-align: center;
+    background: #1a1a2e; padding: 40px; border-radius: 16px;
+    border: 1px solid #333;
+  }
+  .start-panel h2 { color: #e94560; margin-bottom: 20px; font-size: 28px; }
+  .start-panel p { color: #888; margin-bottom: 24px; }
+  .theme-input {
+    width: 100%; padding: 14px 20px; font-size: 18px;
+    background: #16213e; border: 2px solid #0f3460; color: #fff;
+    border-radius: 10px; outline: none; font-family: inherit;
+    text-align: center;
+  }
+  .theme-input:focus { border-color: #e94560; }
+  .theme-input::placeholder { color: #555; }
+  .start-btn {
+    margin-top: 20px; padding: 14px 48px; font-size: 18px;
+    background: linear-gradient(135deg, #e94560, #c73659); color: #fff;
+    border: none; border-radius: 10px; cursor: pointer;
+    font-weight: bold; font-family: inherit;
+    transition: all 0.3s;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233,69,96,0.4); }
+  .start-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── Pipeline ──────────────────────────────── */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    padding: 24px 32px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  .phase-col { display: flex; flex-direction: column; gap: 12px; }
+  .phase-label {
+    font-size: 12px; color: #888; text-transform: uppercase;
+    letter-spacing: 1px; text-align: center; padding-bottom: 8px;
+    border-bottom: 1px solid #222;
+  }
+
+  /* ── Agent Card ────────────────────────────── */
+  .agent-card {
+    background: #12122a;
+    border: 2px solid #222;
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: #333;
+    transition: background 0.4s;
+  }
+  .agent-card.waiting { border-color: #222; }
+  .agent-card.waiting::before { background: #333; }
+  .agent-card.working {
+    border-color: #e94560;
+    box-shadow: 0 0 20px rgba(233,69,96,0.2);
+  }
+  .agent-card.working::before {
+    background: linear-gradient(90deg, #e94560, #ffd700, #e94560);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  .agent-card.done {
+    border-color: #16a34a;
+  }
+  .agent-card.done::before { background: #4ade80; }
+  .agent-card.error {
+    border-color: #dc2626;
+  }
+  .agent-card.error::before { background: #ef4444; }
+
+  .agent-icon { font-size: 28px; margin-bottom: 6px; }
+  .agent-name { font-weight: 700; font-size: 14px; color: #fff; }
+  .agent-role { font-size: 11px; color: #666; margin-bottom: 8px; }
+  .agent-status {
+    font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 6px; display: inline-block;
+  }
+  .agent-status.waiting { background: #1e1e3a; color: #666; }
+  .agent-status.working { background: #3b0a1e; color: #e94560; animation: pulse-text 1.5s infinite; }
+  .agent-status.done { background: #052e16; color: #4ade80; }
+  .agent-status.error { background: #450a0a; color: #fca5a5; }
+
+  .agent-logs {
+    margin-top: 8px; font-size: 11px; color: #777;
+    max-height: 70px; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: #333 transparent;
+  }
+  .agent-logs .log-line {
+    padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .agent-logs .log-line:last-child { color: #aaa; }
+
+  /* ── Progress Bar ──────────────────────────── */
+  .progress-section {
+    padding: 0 32px; margin-top: 4px;
+    max-width: 1600px; margin-left: auto; margin-right: auto;
+  }
+  .progress-bar-bg {
+    width: 100%; height: 6px; background: #1e1e3a; border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: linear-gradient(90deg, #0f3460, #e94560, #ffd700);
+    border-radius: 3px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+  .progress-info {
+    display: flex; justify-content: space-between; margin-top: 6px;
+    font-size: 11px; color: #666;
+  }
+
+  /* ── Logs Feed ─────────────────────────────── */
+  .logs-section {
+    padding: 16px 32px;
+    max-width: 1600px; margin: 0 auto;
+  }
+  .logs-header {
+    font-size: 13px; color: #888; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logs-feed {
+    background: #0d0d1a;
+    border: 1px solid #1e1e3a;
+    border-radius: 8px;
+    padding: 12px;
+    height: 240px;
+    overflow-y: auto;
+    font-family: 'Cascadia Code', 'Consolas', monospace;
+    font-size: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #333 transparent;
+  }
+  .log-entry {
+    padding: 2px 0;
+    display: flex; gap: 8px;
+    animation: fadeIn 0.3s ease;
+  }
+  .log-time { color: #444; min-width: 64px; }
+  .log-agent { color: #e94560; min-width: 110px; font-weight: 600; }
+  .log-msg { color: #bbb; word-break: break-all; }
+
+  /* ── Artifacts ─────────────────────────────── */
+  .artifacts-bar {
+    padding: 12px 32px;
+    max-width: 1600px; margin: 0 auto;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  }
+  .artifacts-bar .label { color: #666; font-size: 12px; }
+  .artifact-chip {
+    background: #1a1a2e; border: 1px solid #333;
+    padding: 4px 12px; border-radius: 6px;
+    font-size: 12px; color: #4ade80;
+    animation: fadeIn 0.4s ease;
+  }
+
+  /* ── Animations ────────────────────────────── */
+  @keyframes pulse-bg {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  @keyframes pulse-text {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ────────────────────────────── */
+  @media (max-width: 1100px) {
+    .pipeline { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .pipeline { grid-template-columns: 1fr 1fr; padding: 12px; }
+    .header { padding: 12px 16px; }
+    .logs-section, .progress-section, .artifacts-bar { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>🎮 AI Game <span>Dev Studio</span></h1>
+  <div class="header-stats">
+    <div class="stat-item">
+      <span class="stat-label">主题</span>
+      <span class="stat-value" id="themeDisplay">—</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">耗时</span>
+      <span class="stat-value" id="elapsed">0.0s</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">重试</span>
+      <span class="stat-value" id="retryCount">0</span>
+    </div>
+    <span class="status-badge status-idle" id="statusBadge">等待启动</span>
+  </div>
+</div>
+
+<!-- Start Panel -->
+<div class="start-panel" id="startPanel">
+  <h2>🚀 启动工作流</h2>
+  <p>输入游戏主题，AI Agent 团队将自动完成从策划到发布的全流程</p>
+  <input type="text" class="theme-input" id="themeInput" placeholder="例如: 太空塔防、像素农场、末日求生" autofocus />
+  <br>
+  <button class="start-btn" id="startBtn" onclick="startWorkflow()">开始开发 🎮</button>
+</div>
+
+<!-- Progress -->
+<div class="progress-section" id="progressSection" style="display:none">
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-info">
+    <span id="phaseLabel">准备中...</span>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<!-- Agent Pipeline -->
+<div class="pipeline" id="pipeline" style="display:none">
+  <!-- Phase 1 -->
+  <div class="phase-col">
+    <div class="phase-label">Phase 1 · 策划</div>
+    <div class="agent-card waiting" id="card-Planner">
+      <div class="agent-icon">🎯</div>
+      <div class="agent-name">Planner</div>
+      <div class="agent-role">游戏策划师</div>
+      <span class="agent-status waiting" id="status-Planner">等待中</span>
+      <div class="agent-logs" id="logs-Planner"></div>
+    </div>
+  </div>
+  <!-- Phase 2 -->
+  <div class="phase-col">
+    <div class="phase-label">Phase 2 · 设计</div>
+    <div class="agent-card waiting" id="card-Designer">
+      <div class="agent-icon">🎨</div>
+      <div class="agent-name">Designer</div>
+      <div class="agent-role">UI 设计师</div>
+      <span class="agent-status waiting" id="status-Designer">等待中</span>
+      <div class="agent-logs" id="logs-Designer"></div>
+    </div>
+    <div class="agent-card waiting" id="card-UIAssembler">
+      <div class="agent-icon">🧩</div>
+      <div class="agent-name">UI Assembler</div>
+      <div class="agent-role">前端 UI 技术美术</div>
+      <span class="agent-status waiting" id="status-UIAssembler">等待中</span>
+      <div class="agent-logs" id="logs-UIAssembler"></div>
+    </div>
+  </div>
+  <!-- Phase 3 -->
+  <div class="phase-col">
+    <div class="phase-label">Phase 3 · 开发</div>
+    <div class="agent-card waiting" id="card-FrontendDev">
+      <div class="agent-icon">🖥️</div>
+      <div class="agent-name">Frontend Dev</div>
+      <div class="agent-role">前端开发工程师</div>
+      <span class="agent-status waiting" id="status-FrontendDev">等待中</span>
+      <div class="agent-logs" id="logs-FrontendDev"></div>
+    </div>
+    <div class="agent-card waiting" id="card-BackendDev">
+      <div class="agent-icon">⚙️</div>
+      <div class="agent-name">Backend Dev</div>
+      <div class="agent-role">游戏服务端开发</div>
+      <span class="agent-status waiting" id="status-BackendDev">等待中</span>
+      <div class="agent-logs" id="logs-BackendDev"></div>
+    </div>
+  </div>
+  <!-- Phase 4 -->
+  <div class="phase-col">
+    <div class="phase-label">Phase 4 · 测试</div>
+    <div class="agent-card waiting" id="card-Tester">
+      <div class="agent-icon">🔍</div>
+      <div class="agent-name">Tester</div>
+      <div class="agent-role">QA 测试工程师</div>
+      <span class="agent-status waiting" id="status-Tester">等待中</span>
+      <div class="agent-logs" id="logs-Tester"></div>
+    </div>
+  </div>
+  <!-- Phase 5 -->
+  <div class="phase-col">
+    <div class="phase-label">Phase 5 · 发布</div>
+    <div class="agent-card waiting" id="card-Publisher">
+      <div class="agent-icon">🚀</div>
+      <div class="agent-name">Publisher</div>
+      <div class="agent-role">游戏发行经理</div>
+      <span class="agent-status waiting" id="status-Publisher">等待中</span>
+      <div class="agent-logs" id="logs-Publisher"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Artifacts -->
+<div class="artifacts-bar" id="artifactsBar" style="display:none">
+  <span class="label">📦 产物:</span>
+  <div id="artifactsList"></div>
+</div>
+
+<!-- Logs Feed -->
+<div class="logs-section" id="logsSection" style="display:none">
+  <div class="logs-header">
+    <span>📋 实时日志</span>
+    <span id="logCount">0 条</span>
+  </div>
+  <div class="logs-feed" id="logsFeed"></div>
+</div>
+
+<script>
+// ── Agent ID 映射 ───────────────────────────────
+const AGENT_ID_MAP = {
+  'Planner': 'Planner',
+  'Designer': 'Designer',
+  'UI Assembler': 'UIAssembler',
+  'Frontend Dev': 'FrontendDev',
+  'Backend Dev': 'BackendDev',
+  'Tester': 'Tester',
+  'Publisher': 'Publisher',
+};
+
+const STATUS_TEXT = {
+  'waiting': '等待中',
+  'working': '工作中...',
+  'done': '✅ 完成',
+  'error': '❌ 错误',
+};
+
+const PHASE_PROGRESS = {
+  'idle': 0,
+  'phase1': 10,
+  'phase2': 30,
+  'phase3': 55,
+  'phase4': 75,
+  'phase5': 90,
+  'complete': 100,
+};
+
+const PHASE_LABELS = {
+  'idle': '准备中...',
+  'phase1': 'Phase 1: 策划',
+  'phase2': 'Phase 2: 设计 & 资源',
+  'phase3': 'Phase 3: 开发',
+  'phase4': 'Phase 4: 集成 & 测试',
+  'phase5': 'Phase 5: 发布',
+  'complete': '🎉 全部完成!',
+};
+
+let eventSource = null;
+let logCount = 0;
+
+// ── 启动工作流 ──────────────────────────────────
+function startWorkflow() {
+  const input = document.getElementById('themeInput');
+  const theme = input.value.trim();
+  if (!theme) { input.focus(); return; }
+
+  document.getElementById('startPanel').style.display = 'none';
+  document.getElementById('progressSection').style.display = 'block';
+  document.getElementById('pipeline').style.display = 'grid';
+  document.getElementById('logsSection').style.display = 'block';
+  document.getElementById('artifactsBar').style.display = 'flex';
+  document.getElementById('themeDisplay').textContent = theme;
+  document.getElementById('startBtn').disabled = true;
+
+  // 发送启动请求
+  fetch('/api/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ theme }),
+  });
+
+  // 建立 SSE 连接
+  connectSSE();
+
+  // 启动计时器
+  startTimer();
+}
+
+// ── SSE 连接 ────────────────────────────────────
+function connectSSE() {
+  if (eventSource) eventSource.close();
+  eventSource = new EventSource('/events');
+
+  eventSource.onmessage = (e) => {
+    const event = JSON.parse(e.data);
+    handleEvent(event);
+  };
+
+  eventSource.onerror = () => {
+    console.warn('SSE 连接断开，2 秒后重连...');
+    setTimeout(connectSSE, 2000);
+  };
+}
+
+// ── 事件处理 ────────────────────────────────────
+function handleEvent(evt) {
+  switch (evt.type) {
+    case 'agent_start':
+      setAgentStatus(evt.agent, 'working');
+      break;
+    case 'agent_done':
+      setAgentStatus(evt.agent, 'done');
+      break;
+    case 'agent_error':
+      setAgentStatus(evt.agent, 'error');
+      break;
+    case 'log':
+      addLog(evt.time, evt.icon, evt.agent, evt.msg);
+      addAgentLog(evt.agent, evt.msg);
+      break;
+    case 'phase':
+      updatePhase(evt.phase, evt.label);
+      break;
+    case 'workflow_status':
+      updateWorkflowStatus(evt.status);
+      break;
+    case 'retry':
+      document.getElementById('retryCount').textContent = evt.count;
+      break;
+    case 'artifact':
+      addArtifact(evt.filename);
+      break;
+  }
+}
+
+// ── UI 更新函数 ─────────────────────────────────
+function setAgentStatus(name, status) {
+  const htmlId = AGENT_ID_MAP[name];
+  if (!htmlId) return;
+
+  const card = document.getElementById('card-' + htmlId);
+  const badge = document.getElementById('status-' + htmlId);
+  if (!card || !badge) return;
+
+  card.className = 'agent-card ' + status;
+  badge.className = 'agent-status ' + status;
+  badge.textContent = STATUS_TEXT[status] || status;
+}
+
+function addAgentLog(name, msg) {
+  const htmlId = AGENT_ID_MAP[name];
+  if (!htmlId) return;
+  const container = document.getElementById('logs-' + htmlId);
+  if (!container) return;
+
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.textContent = msg;
+  container.appendChild(line);
+  container.scrollTop = container.scrollHeight;
+
+  // 最多保留 20 条
+  while (container.children.length > 20) {
+    container.removeChild(container.firstChild);
+  }
+}
+
+function addLog(time, icon, agent, msg) {
+  const feed = document.getElementById('logsFeed');
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = `
+    <span class="log-time">${time}</span>
+    <span class="log-agent">${icon} ${agent}</span>
+    <span class="log-msg">${escapeHtml(msg)}</span>
+  `;
+  feed.appendChild(entry);
+  feed.scrollTop = feed.scrollHeight;
+  logCount++;
+  document.getElementById('logCount').textContent = logCount + ' 条';
+
+  // 最多保留 500 条
+  while (feed.children.length > 500) {
+    feed.removeChild(feed.firstChild);
+  }
+}
+
+function updatePhase(phase, label) {
+  const pct = PHASE_PROGRESS[phase] ?? 50;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('phaseLabel').textContent = PHASE_LABELS[phase] || label || phase;
+}
+
+function updateWorkflowStatus(status) {
+  const badge = document.getElementById('statusBadge');
+  badge.className = 'status-badge status-' + status;
+  const labels = {
+    'idle': '等待启动',
+    'running': '运行中...',
+    'done': '✅ 全部完成',
+    'error': '❌ 出错',
+    'published': '✅ 已发布',
+  };
+  badge.textContent = labels[status] || status;
+}
+
+function addArtifact(filename) {
+  const list = document.getElementById('artifactsList');
+  const chip = document.createElement('span');
+  chip.className = 'artifact-chip';
+  chip.textContent = '📄 ' + filename;
+  list.appendChild(chip);
+}
+
+function escapeHtml(text) {
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+// ── 计时器 ──────────────────────────────────────
+let timerStart = null;
+function startTimer() {
+  timerStart = Date.now();
+  setInterval(() => {
+    const sec = ((Date.now() - timerStart) / 1000).toFixed(1);
+    document.getElementById('elapsed').textContent = sec + 's';
+  }, 200);
+}
+
+// ── Enter 键启动 ────────────────────────────────
+document.getElementById('themeInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') startWorkflow();
+});
+
+// ── 自动启动检测 ────────────────────────────────
+(async function checkAutoStart() {
+  try {
+    const resp = await fetch('/api/auto-theme');
+    const data = await resp.json();
+    if (data.theme) {
+      document.getElementById('themeInput').value = data.theme;
+      // 延迟启动，等 SSE 连接建立
+      setTimeout(() => {
+        connectSSE();
+        startTimer();
+        document.getElementById('startPanel').style.display = 'none';
+        document.getElementById('progressSection').style.display = 'block';
+        document.getElementById('pipeline').style.display = 'grid';
+        document.getElementById('logsSection').style.display = 'block';
+        document.getElementById('artifactsBar').style.display = 'flex';
+        document.getElementById('themeDisplay').textContent = data.theme;
+        document.getElementById('startBtn').disabled = true;
+      }, 300);
+    }
+  } catch (e) { /* ignore */ }
+})();
+</script>
+</body>
+</html>
